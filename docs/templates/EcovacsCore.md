@@ -98,6 +98,17 @@ service_data:
   **≤640px 手机档不能沿用固定列宽**——挤中间、两侧留白比键距还宽。改 `repeat(5, minmax(0,1fr))` 全宽均分、
   按钮在每格内居中（10 键正好 5+5）；高≤580px 且宽>640px 同理 `repeat(10, minmax(0,1fr))` + 图标 15px 保单行。
   ⚠️ 1fr 列宽下格子的固有宽度问题依旧要防：`minmax(0,1fr)` 而不是 `1fr`。
+- **终版结构（吸力/水量/次数在状态块）**：按钮区只剩 5 个运动键（清扫/暂停/停止/回充/定位，单行）；
+  **吸力/水量/次数三个选择器做成状态格**，与电量等并列为 9 格：电量/本次面积/累计清扫/本次时长/当前地图/音量/吸力/水量/次数。
+  - 三格支持 `attribute`（吸力用 vacuum 的 `fan_speed`）和 `translations`（把 max→强力、medium→中、1→1 次；
+    ⚠️ vacuum 的 fan_speed 会被 HA 自己本地化成"最大"，translations 未必抢得过——显示效果反而更好）。
+  - **不写 `tap_action` 时 tile 默认就是 more-info**（custom-card-helpers 的行为）：点水量/次数弹选项列表、
+    点吸力弹 vacuum 详情（里面有风速按钮）——显示与改档都在状态块完成，按钮区不再需要菜单键。
+  - 状态块 9 格统一 **3×3 网格**（所有宽度）。别在桌面排一行 9 列——110px/格标题全是省略号；
+    也别用 flex-wrap 5+4 居中——shadow DOM 里 flex-basis 百分比解析不可靠（实测 9 格变 3 行 4 列）。
+  - 9 色：电量绿/面积蓝/清扫紫/时长橙/吸力靛/水量青/次数玫红/地图青蓝/音量蓝灰（深色亮档对应）。
+  - 状态块多一行后预算重算：609 档 `100vh-380px`+tile padding 6px/圆32、530 档 `100vh-340px`+padding 4px/圆28、
+    手机档 `100vh-354px` 不变。每加一行 tile ≈ +56px 预算。
 - **键位编排（最终 8 键）**：第一行 运动控制（清扫/暂停/停止/回充/定位），第二行 参数档位（吸力/水量/次数）。
   **吸力/水量/次数三个菜单键做成彩色圆底**（tile shape-icon 风格，和灰方块运动键一眼区分）：
   `.icons-list ha-dropdown[class*="icon-menu-"] paper-button { border-radius:50%; background: color-mix(ink 24%, transparent); color: ink }`，
