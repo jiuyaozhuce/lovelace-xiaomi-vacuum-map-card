@@ -75,6 +75,7 @@ export interface CardPresetConfig extends ConditionalObjectConfig {
 export interface MapSourceConfig {
     readonly camera?: string;
     readonly image?: string;
+    readonly dark_mode_image?: string;
     readonly crop?: MapCroppingConfig;
 }
 
