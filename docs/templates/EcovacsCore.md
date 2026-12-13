@@ -98,10 +98,14 @@ service_data:
   **≤640px 手机档不能沿用固定列宽**——挤中间、两侧留白比键距还宽。改 `repeat(5, minmax(0,1fr))` 全宽均分、
   按钮在每格内居中（10 键正好 5+5）；高≤580px 且宽>640px 同理 `repeat(10, minmax(0,1fr))` + 图标 15px 保单行。
   ⚠️ 1fr 列宽下格子的固有宽度问题依旧要防：`minmax(0,1fr)` 而不是 `1fr`。
-- **键位编排（最终 10 键）**：第一行 运动控制（清扫/暂停/停止/回充/定位），第二行 参数与模式（吸力/水量/次数/定点/续扫）。
-  定点 = `vacuum.clean_spot`（集成内实现为 sucks.Spot()，以机器人为中心 1m²）。
-  演变记录：地毯增压/TrueDetect 避障（盲切换、无状态反馈）和重定位（`button.di_bao_relocate`）先后被用户判定没用移除；
-  1次/2次两键并成次数下拉后腾出一格，重定位移除后正好 5+5 对称。
+- **键位编排（最终 8 键）**：第一行 运动控制（清扫/暂停/停止/回充/定位），第二行 参数档位（吸力/水量/次数）。
+  **吸力/水量/次数三个菜单键做成彩色圆底**（tile shape-icon 风格，和灰方块运动键一眼区分）：
+  `.icons-list ha-dropdown[class*="icon-menu-"] paper-button { border-radius:50%; background: color-mix(ink 24%, transparent); color: ink }`，
+  ink 用 CSS 变量 `--menu-ink` 按菜单 class 注入（吸力蓝 #1565c0 / 水量青 #00796b / 次数紫 #6a1b9a；深色换亮档 #64b5f6/#4db6ac/#ba68c8）。
+  选择器必须挂在 `ha-dropdown.icon-menu-<id>` 上——菜单键的可见按钮是里层 `paper-button.dropdown-menu-button-button`，通配规则管不到颜色差异。
+  演变记录：地毯增压/TrueDetect 避障（盲切换无状态反馈）、定点（clean_spot）、续扫（continuous_cleaning）、
+  重定位（di_bao_relocate）先后被用户判定没用移除；1次/2次并成次数下拉。
+  列数：桌面 `repeat(8, 42px)`；≤640px `repeat(4, minmax(0,1fr))` 4+4；高≤580px `repeat(8, minmax(0,1fr))` 单行。
 - **图标栏按钮 = mushroom-button**（不是 shape-icon，别搞混：圆形只给状态块用）。照抄 `src/shared/button.ts`：
   ```css
   /* --control-height 42 / --control-button-ratio 1 → 42x42；--control-border-radius 12px；
