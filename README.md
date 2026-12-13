@@ -8,6 +8,11 @@
 [![Revolut.Me][revolut_me_shield]][revolut_me]
 <!-- piotrmachowski_support_badges_end -->
 
+> **本 Fork（jiuyaozhuce）的改动**：新增 `Ecovacs Core` 平台，适配 Home Assistant **内置** `ecovacs` 集成；
+> `map_source.image` 使用 `/api/image_proxy/...` 时自动附带访问令牌与缓存刷新参数；
+> 提供科沃斯官方风格的 [仪表盘示例](docs/ecovacs_core_dashboard.yaml)（全家地图、选区清洁、底部控制与参数菜单）。
+> 平台说明见 [docs/templates/EcovacsCore.md](docs/templates/EcovacsCore.md)。
+
 
 [hacs_shield]: https://img.shields.io/static/v1.svg?label=HACS&message=Default&style=popout&color=green&labelColor=41bdf5&logo=HomeAssistantCommunityStore&logoColor=white
 

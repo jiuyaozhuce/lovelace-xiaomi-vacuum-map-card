@@ -623,7 +623,14 @@ export class XiaomiVacuumMapCard extends LitElement {
             return DISCONNECTED_IMAGE;
         }
         if (config.map_source.image) {
-            return `${config.map_source.image}`;
+            let url = `${config.map_source.image}`;
+            if (url.includes("/api/image_proxy/")) {
+                const token = (this.hass as any)?.auth?.data?.access_token;
+                if (token) {
+                    url += `${url.includes("?") ? "&" : "?"}token=${token}&v=${Math.floor(Date.now() / 3000)}`;
+                }
+            }
+            return url;
         }
         return DISCONNECTED_IMAGE;
     }

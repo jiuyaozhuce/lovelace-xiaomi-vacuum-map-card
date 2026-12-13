@@ -1,0 +1,224 @@
+views:
+  - title: 地宝
+    path: di_bao
+    icon: mdi:robot-vacuum
+    panel: true
+    cards:
+      - type: custom:xiaomi-vacuum-map-card
+        title: 地宝 · DEEBOT X1 OMNI
+        entity: vacuum.di_bao
+        vacuum_platform: Ecovacs Core
+        map_source:
+          image: /api/image_proxy/image.di_bao_map
+        calibration_source:
+          identity: true
+        map_locked: true
+        two_finger_pan: true
+        map_modes:
+          - template: vacuum_clean_area
+        tiles:
+          - tile_id: battery
+            label: 电量
+            icon: mdi:battery
+            entity: sensor.di_bao_battery
+            unit: '%'
+          - tile_id: area
+            label: 本次面积
+            icon: mdi:texture-box
+            entity: sensor.di_bao_area_cleaned
+            unit: ㎡
+            precision: 1
+          - tile_id: count
+            label: 累计清扫
+            icon: mdi:counter
+            entity: sensor.di_bao_total_cleanings
+            unit: 次
+          - tile_id: duration
+            label: 本次时长
+            icon: mdi:timer-sand
+            entity: sensor.di_bao_cleaning_duration
+            unit: 分钟
+          - tile_id: water
+            label: 水量
+            icon: mdi:water
+            entity: select.di_bao_water_flow_level
+          - tile_id: volume
+            label: 音量
+            icon: mdi:volume-high
+            entity: number.di_bao_volume
+            unit: '%'
+        append_tiles: false
+        icons:
+          - icon_id: start
+            icon: mdi:play
+            label: 清扫
+            tooltip: 开始全屋清扫
+            tap_action:
+              action: call-service
+              service: vacuum.start
+              service_data:
+                entity_id: vacuum.di_bao
+          - icon_id: pause
+            icon: mdi:pause
+            label: 暂停
+            tooltip: 暂停清扫
+            tap_action:
+              action: call-service
+              service: vacuum.pause
+              service_data:
+                entity_id: vacuum.di_bao
+          - icon_id: stop
+            icon: mdi:stop
+            label: 停止
+            tooltip: 停止清扫
+            tap_action:
+              action: call-service
+              service: vacuum.stop
+              service_data:
+                entity_id: vacuum.di_bao
+          - icon_id: home
+            icon: mdi:home-import
+            label: 回充
+            tooltip: 返回充电座
+            tap_action:
+              action: call-service
+              service: vacuum.return_to_base
+              service_data:
+                entity_id: vacuum.di_bao
+          - icon_id: locate
+            icon: mdi:map-marker-radius
+            label: 定位
+            tooltip: 查找地宝
+            tap_action:
+              action: call-service
+              service: vacuum.locate
+              service_data:
+                entity_id: vacuum.di_bao
+          - icon_id: room_keting
+            icon: mdi:sofa
+            label: 客厅
+            tooltip: 清扫客厅
+            tap_action:
+              action: call-service
+              service: vacuum.clean_area
+              service_data:
+                entity_id: vacuum.di_bao
+                cleaning_area_id: [ke_ting]
+          - icon_id: room_zoulang
+            icon: mdi:door
+            label: 走廊
+            tooltip: 清扫走廊
+            tap_action:
+              action: call-service
+              service: vacuum.clean_area
+              service_data:
+                entity_id: vacuum.di_bao
+                cleaning_area_id: [zou_lang]
+          - icon_id: room_zhuwo
+            icon: mdi:bed
+            label: 主卧
+            tooltip: 清扫主卧
+            tap_action:
+              action: call-service
+              service: vacuum.clean_area
+              service_data:
+                entity_id: vacuum.di_bao
+                cleaning_area_id: [zhu_wo]
+          - icon_id: room_cibei
+            icon: mdi:bed-outline
+            label: 次卧
+            tooltip: 清扫次卧
+            tap_action:
+              action: call-service
+              service: vacuum.clean_area
+              service_data:
+                entity_id: vacuum.di_bao
+                cleaning_area_id: [chang_bei_fang]
+          - icon_id: room_ertong
+            icon: mdi:human-child
+            label: 儿童房
+            tooltip: 清扫儿童房
+            tap_action:
+              action: call-service
+              service: vacuum.clean_area
+              service_data:
+                entity_id: vacuum.di_bao
+                cleaning_area_id: [er_tong_fang]
+          - type: menu
+            icon_id: fan_speed
+            menu_id: fan_speed
+            icon: mdi:fan
+            label: 吸力
+            entity: vacuum.di_bao
+            available_values_attribute: fan_speed_list
+            tap_action:
+              action: call-service
+              service: vacuum.set_fan_speed
+              service_data:
+                entity_id: vacuum.di_bao
+                fan_speed: '[[value]]'
+          - type: menu
+            icon_id: water_flow
+            menu_id: water_flow
+            icon: mdi:water
+            label: 水量
+            entity: select.di_bao_water_flow_level
+            available_values_attribute: options
+            tap_action:
+              action: call-service
+              service: select.select_option
+              service_data:
+                entity_id: select.di_bao_water_flow_level
+                option: '[[value]]'
+          - icon_id: clean_count_1
+            icon: mdi:numeric-1-circle
+            label: 1 次
+            tooltip: 清扫 1 遍
+            tap_action:
+              action: call-service
+              service: number.set_value
+              service_data:
+                entity_id: number.di_bao_clean_count
+                value: 1
+          - icon_id: clean_count_2
+            icon: mdi:numeric-2-circle
+            label: 2 次
+            tooltip: 清扫 2 遍
+            tap_action:
+              action: call-service
+              service: number.set_value
+              service_data:
+                entity_id: number.di_bao_clean_count
+                value: 2
+          - icon_id: carpet_boost
+            icon: mdi:layers
+            label: 地毯增强
+            tooltip: 切换地毯自动增强吸力
+            tap_action:
+              action: call-service
+              service: switch.toggle
+              service_data:
+                entity_id: switch.di_bao_carpet_auto_boost_suction
+          - icon_id: continuous
+            icon: mdi:refresh-auto
+            label: 持续清扫
+            tooltip: 切换电量不足续扫
+            tap_action:
+              action: call-service
+              service: switch.toggle
+              service_data:
+                entity_id: switch.di_bao_continuous_cleaning
+        append_icons: false
+        card_mod:
+          style: |
+            ha-card {
+              --map-card-internal-primary-text-color: var(--primary-text-color);
+              --map-card-internal-secondary-text-color: var(--secondary-text-color);
+              --map-card-internal-card-background-color: var(--card-background-color);
+              --map-card-internal-room-outline-fill-color: rgba(3, 169, 244, 0.12);
+              --map-card-internal-room-outline-line-color: #03a9f4;
+              --map-card-internal-room-outline-fill-color-selected: rgba(3, 169, 244, 0.32);
+              --map-card-internal-room-outline-line-color-selected: #0277bd;
+              border-radius: 18px;
+              overflow: hidden;
+            }

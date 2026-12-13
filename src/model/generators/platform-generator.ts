@@ -16,6 +16,7 @@ import * as roborockCoreTemplate from "./platform_templates/roborock.json";
 import * as simpleWyzeTemplate from "./platform_templates/romedtino_simple-wyze-vac.json";
 import * as myneatoTemplate from "./platform_templates/BenjaminPaap_myneato.json";
 import * as johnnyh1975RoombaPlus from "./platform_templates/johnnyh1975_roomba_plus.json";
+import * as ecovacsCoreTemplate from "./platform_templates/Ecovacs_core.json";
 import * as setupDecimalTemplate from "./platform_templates/setup_decimal.json";
 import * as setupIntegerTemplate from "./platform_templates/setup_integer.json";
 import {
@@ -49,6 +50,7 @@ export class PlatformGenerator {
     public static ROMEDTINO_SIMPLE_WAZE_PLATFORM = "romedtino/simple-wyze-vac";
     public static BENJAMIN_PAAP_MYNEATO_PLATFORM = "BenjaminPaap/home-assistant-myneato";
     public static JOHNNYH1975_ROOMBA_PLUS = "johnnyh1975/ha_roomba_plus";
+    public static ECOVACS_CORE_PLATFORM = "Ecovacs Core";
     public static SETUP_INTEGER_PLATFORM = "Setup integer";
     public static SETUP_DECIMAL_PLATFORM = "Setup decimal";
 
@@ -76,6 +78,7 @@ export class PlatformGenerator {
         [PlatformGenerator.BENJAMIN_PAAP_MYNEATO_PLATFORM, myneatoTemplate as PlatformTemplate],
         [PlatformGenerator.SETUP_INTEGER_PLATFORM, setupIntegerTemplate],
         [PlatformGenerator.SETUP_DECIMAL_PLATFORM, setupDecimalTemplate],
+        [PlatformGenerator.ECOVACS_CORE_PLATFORM, ecovacsCoreTemplate as PlatformTemplate],
     ]);
 
     private static TEMPLATE_DOCUMENTATIONS_URLS = new Map<string, string>([
@@ -99,6 +102,7 @@ export class PlatformGenerator {
         [PlatformGenerator.BENJAMIN_PAAP_MYNEATO_PLATFORM, "BenjaminPaapMyNeato"],
         [PlatformGenerator.SETUP_INTEGER_PLATFORM, "setup"],
         [PlatformGenerator.SETUP_DECIMAL_PLATFORM, "setup"],
+        [PlatformGenerator.ECOVACS_CORE_PLATFORM, "EcovacsCore"],
     ]);
 
     public static getPlatformsWithDefaultCalibration(): string[] {
