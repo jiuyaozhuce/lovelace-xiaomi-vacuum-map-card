@@ -77,7 +77,26 @@ service_data:
 - **卡片**：`height: calc(100vh - 112px)`，flex 纵向居中，`max-width: 1080px`。
 - **地图**：`width: min(100% - 40px, (100vh - 306px) × 277 / 153)`，`aspect-ratio: 277/153`。宽度同时受容器和视口高度约束，这是关键——只按宽度算，阔折叠屏（宽高接近正方形）会把地图算成上千像素高，把控制栏顶出首屏。
 - **控制栏**：`width: min(100% - 40px, (100vh - 306px) × 277 / 153)`，与地图**同一个公式**。别给它单独设保底宽度（旧版保底 760px）：内屏 861×609 下地图只有 549，保底会把控制栏撑到 760，两侧各多出 105px，观感就是地图窄、控制栏宽、三块不在一条中线。
-- **图标栏**：`grid-template-columns: repeat(10, minmax(0, 1fr))`，子项 `min-width: 0`，才能让列宽收缩到内容最小宽度以下。容器宽必须与地图一致（手机端 `width: 100%`，不要再减 12px，否则比地图和状态块各窄 6px，看着错位）。
+- **图标栏按钮 = mushroom-button**（不是 shape-icon，别搞混：圆形只给状态块用）。照抄 `src/shared/button.ts`：
+  ```css
+  /* --control-height 42 / --control-button-ratio 1 → 42x42；--control-border-radius 12px；
+     --bg-color: rgba(var(--rgb-primary-text-color), .05)；transition 280ms；图标 = .5em = 21px */
+  .icons-list paper-button { width:42px; height:42px; border-radius:12px;
+    background-color: rgba(var(--rgb-primary-text-color), .05);
+    display:flex; align-items:center; justify-content:center;
+    transition: background-color 280ms ease-in-out; overflow:hidden; }
+  .icons-list paper-button ha-icon { --mdc-icon-size:21px; }
+  ```
+  对应 `src/utils/theme.ts`：`--control-border-radius: 12px`、`--control-height: 42px`、`--control-button-ratio: 1`、`--control-icon-size: .5em`、`--control-spacing: 12px`。
+  ⚠️ **`--control-border-radius` 是 12px 圆角方块，不是 `50%` 圆形**；圆形是 `--icon-border-radius: 50%`，属于 shape-icon（状态块）。
+- **三个中间层坑**（不处理按钮会变成竖长条或直接消失）：
+  1. `xvmc-single-icon` 是 shrink-to-fit 的 block，宽会收缩到图标宽度（21px）。`paper-button` 写 `width:100%` 时 100% 指的是这 21px → 按钮被挤成 **21×42 竖条**。要么给按钮写死 `42px`，要么给 `xvmc-single-icon` 补 `display:flex; justify-content:center; width:100%`。
+  2. 水量格是 `xvmc-dropdown-icon > xvmc-dropdown-menu > ha-dropdown > .dropdown-menu-button > paper-button`。外层**不能** `overflow:hidden`，否则里面 0 高的 menu 会把真正的按钮裁没（只剩一个黑色三角露在外面）。外层只负责 42×42 占位 + `background:transparent`，底色画在最内层 `paper-button` 上。
+  3. 通用 `paper-button` 选择器会同时命中水量格的内层按钮，一套规则两处生效，不用写两遍。
+- **列宽固定 + 整组居中**：`grid-template-columns: repeat(10, 42px)` + `justify-content: center`。用 `1fr` 等分会让按钮在 1040px 桌面上均匀散开 62px 间距，看着像十个孤立小点；固定 42 列宽后是"一组紧凑按钮居中"，这才是 mushroom button-group 的观感。
+  - ≤640px：`repeat(5, 42px)` + `column-gap:12px` + `row-gap:6px`（5 列 2 行，258px 居中在 377px 控制栏里）。
+  - 高≤580px 且宽>640px（控制栏只剩 382px，10×42 单行放不下）：按钮缩到 34×34、radius 10、gap 4、图标 17px，保住单行；此时水量格的内层 `.dropdown-menu-button` 也要同步 34，否则图标偏 4px。
+  - 深色模式：`rgba(var(--rgb-primary-text-color), .05)` 在黑底上几乎等于没底，破例抬到 `.08`（hover `.14`）。
 - **图标单元**：每格是 `display: flex; flex-direction: column; align-items: center`，图标和中文标签是两个 flex item，天然同一竖轴。**不要**用「`::after` 绝对定位 + `left:50%` + `translateX(-50%)`」补标签——卡片内侧的点击区 `paper-button` 是固定 46px 宽、在更宽的格子里靠左对齐，标签按格子居中就必然比图标右偏 `格宽/2 − 23`px（421 外屏实测偏 13px，肉眼就是「文字全歪在图标右边」）。
 - **点击区尺寸**：`paper-button` 统一压到 `46×44`（原本 50×50）。图标 24px 在 50px 框里上下各留 13px，图标到文字的空隙显得过大、像两块分离的内容；44px 收紧到 10px，且触摸目标仍够。
 - **图标中文标签**：卡片只给图标配 tooltip，手机上既无 hover 也没法看提示，10 个图标全是无字图形。用 `.icons-list > *::after`（`position: static`，作为 flex 列的第二项）补中文：
