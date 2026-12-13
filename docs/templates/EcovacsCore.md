@@ -77,6 +77,11 @@ service_data:
 - **卡片**：`height: calc(100vh - 112px)`，flex 纵向居中，`max-width: 1080px`。
 - **地图**：`width: min(100% - 40px, (100vh - 306px) × 277 / 153)`，`aspect-ratio: 277/153`。宽度同时受容器和视口高度约束，这是关键——只按宽度算，阔折叠屏（宽高接近正方形）会把地图算成上千像素高，把控制栏顶出首屏。
 - **控制栏**：`width: min(100% - 40px, (100vh - 306px) × 277 / 153)`，与地图**同一个公式**。别给它单独设保底宽度（旧版保底 760px）：内屏 861×609 下地图只有 549，保底会把控制栏撑到 760，两侧各多出 105px，观感就是地图窄、控制栏宽、三块不在一条中线。
+- **次数下拉（input_select 桥接）**：`number.di_bao_clean_count` 是 1–4 档（min 1 / max 4），但 number 实体没有
+  `options` 列表属性，卡片 menu 取不到值。做法：HA 里建 `input_select.di_bao_clean_count`（options 1/2/3/4）+
+  两条自动化双向同步（input_select→number.set_value；number 变化→select_option，模板里判 `in [1,2,3,4]` 且与当前不同防回声），
+  菜单挂 input_select 的 `options`。不写 `current_value_attribute`，靠实体 state 匹配（同水量）。
+  ⚠️ configuration.yaml / automations.yaml 追加后要分别 `input_select/reload` 和 `automation/reload`。
 - **menu 图标必须写 `current_value_attribute`，否则整格静默消失**：`type: menu` 在 `icons-wrapper.ts` 的 `expandMenu()` 里按
   `available_values_attribute` 展开成 N 条，每条带 `conditions: {attribute: current_value_attribute, value: v}`；没写该字段时
   attribute 为 undefined → 退回比较**实体 state**。select 的 state 就是 low/medium/high 所以水菜单能活；vacuum 的 state 是 idle，
