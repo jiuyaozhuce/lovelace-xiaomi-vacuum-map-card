@@ -89,8 +89,14 @@ service_data:
 - **标签定位改 `:has()`，弃用 nth-child 硬编码**：`.icons-list > *:has(ha-icon[icon="mdi:play"])::after { content:"清扫" }`。
   旧写法按格子顺序绑文案，配置增删一个图标就整排错位（吸力被过滤那次就是这么掩盖问题的）。`:has()` 在本机 Edge/HA WebView 均可用
   （Chrome 105+）。菜单格认 `icon-menu-*` class，普通格认 mdi 图标名。
-- **12 个键的列数**：桌面 `repeat(12, 42px)`（504px 紧凑居中）；≤640px `repeat(6, 42px)` 正好 6+2 两行；
-  高≤580px 且宽>640px 用 `repeat(12, 28px)` + 图标 15px 保单行（382px 控制栏 12×34 装不下）。
+- **12 个键的列数**：桌面 `repeat(12, 42px)`（504px 紧凑居中，mushroom button-group 观感）；
+  **≤640px 手机档不能沿用固定列宽**——6×42 挤中间、两侧留白比键距还宽。改 `repeat(6, minmax(0,1fr))` 全宽均分、
+  按钮在每格内居中；高≤580px 且宽>640px 同理 `repeat(12, minmax(0,1fr))` + 图标 15px 保单行。
+  ⚠️ 1fr 列宽下格子的固有宽度问题依旧要防：`minmax(0,1fr)` 而不是 `1fr`。
+- **键位编排**：第一行 全部运动控制（清扫/暂停/停止/回充/定位/重定位），第二行 参数与模式（吸力/水量/1次/2次/定点/续扫）。
+  重定位 = `button.di_bao_relocate`（建图重定位），与 `vacuum.locate`（鸣笛+图上闪烁）不同；定点 = `vacuum.clean_spot`
+  （集成内实现为 sucks.Spot()，以机器人为中心 1m²）。地毯增压/TrueDetect 避障被用户判定没用已移除——
+  它们是盲切换开关（switch.toggle 无状态反馈），要放也更适合放状态格而非按钮。
 - **图标栏按钮 = mushroom-button**（不是 shape-icon，别搞混：圆形只给状态块用）。照抄 `src/shared/button.ts`：
   ```css
   /* --control-height 42 / --control-button-ratio 1 → 42x42；--control-border-radius 12px；
