@@ -88,6 +88,11 @@ service_data:
 - **「水量」格特殊**：它是 dropdown 形态，DOM 比别的格子多一个 inline 的 `xvmc-dropdown-menu`（17px 高），会把整行撑高 6px、图标压低 3px。压成 `display: block; height: 0` + 外层 `xvmc-dropdown-icon` 固定 46×44，触发层照旧压在图标位置可点，但不占高度。别改用 `position: absolute` 并在内部居中——外层会塌成 0 高，标签跑到图标上面去。
 - **状态块**：左圆形图标 + 右两行文字，规格照抄 mushroom（`mushroom-shape-icon` + `mushroom-state-item` + `mushroom-state-info`）：
   - 圆 36px、图标 20px、`border-radius: 50%`，对应 mushroom 的 `--icon-size` / `--icon-symbol-size` / `--icon-border-radius`；
+  - 🔴 **圆变椭圆的两个真凶**（都试过，都踩了）：
+    1. 卡片自带 `.tile-icon { padding-right: 5px }`（原本是图标与值之间的间距），而全局是 `box-sizing: content-box`，于是 36×36 实际渲染成 **41×36**，`border-radius: 50%` 画出来就是横向拉长的椭圆。必须 `padding: 0 !important` + `box-sizing: border-box !important`，间距改由 grid 的 `column-gap: 10px` 提供。
+    2. `@media (max-width: 640px)` 块里残留一条 `.tile-wrapper { padding: 6px 8px !important }`，排在主规则之后，同优先级后写者胜 → 所有档位的格子 padding 被打回 6px，格子被压到 48px 高，圆上下只剩 6px，看起来"整格被压扁"。删掉它，手机档如需收紧只能写在与主规则同处或给更具体的选择器。
+  - 尺寸校验：`getBoundingClientRect()` 的宽高必须相等；`getComputedStyle` 的 `width/height` 相等还不够，`content-box` 下 padding 会加到外框。
+
   - 标题 13px/500/primary-text，值 12px/400/secondary-text，都 `nowrap + ellipsis`，行高 1.3 / 1.35；
   - 布局 `flex row` + `align-items: center` + `gap: 10px`，右侧文字块 `flex-direction: column`——正是 `state-item` 的 `.container` / `.info` 写法。
   - ⚠️ 卡片原 DOM 把图标和值塞在同一个 `.tile-value-wrapper` 里、标题在外层，所以不能像 mushroom 那样直接 flex。这里用 `display: grid` 把图标提到第 1 列跨两行，并对 `.tile-value-wrapper` 用 `display: contents` 让两个孩子直接进 grid。
@@ -95,7 +100,7 @@ service_data:
   - 卡片用 `--card-background-color` 白底 + `inset 0 0 0 1px var(--divider-color)`；压在灰底上浅彩圆会发闷，白底才清透。
   - 6 色分配：电量绿 / 面积蓝 / 累计清扫紫 / 时长橙 / 水量青 / 音量蓝灰；深色模式把 ink 换成 300 档亮色（#81c784 等），圆底自动跟着变暗彩。
 - **列数**：桌面 6 列等分；`max-width: 960px` 起降为 3 列两行（549px 宽的 6 列只剩 91px，圆+两行根本放不下）；`≤640px` 也是 3 列两行，6 个全部保留（只显示 3 个会缺信息）。
-- **高≤580px（内屏带地址栏 861×530）**：3 列状态块每格只有 152px，圆收到 30px、字号 11px、padding 4px；同时把地图与控制栏的宽度预算换成 `(100vh - 296px)`。⚠️ 状态块改成两行后，非地图高度变了，306/272 这些老常数会让第二行被卡片底边切掉，必须同步重算（609 档现在是 `100vh - 324px`）。
+- **高≤580px（内屏带地址栏 861×530）**：3 列状态块每格只有 152px，圆收到 30px、字号 11px、padding 4px；同时把地图与控制栏的宽度预算换成 `(100vh - 296px)`。⚠️ 状态块改成两行后，非地图高度变了，306/272 这些老常数会让第二行被卡片底边切掉，必须同步重算。当前值：609 档 `100vh - 338px`、530 档 `100vh - 310px`、≤640px 手机档 `100vh - 354px`。⚠️ 每改一次 tile 的 padding/圆径，这三个常数都要跟着加，否则底部被切或地图白白缩小。
 - **手机竖屏（≤640px）**：卡片改 `height: auto` 贴合内容（否则 430×932 这类长屏会在卡片内部上下各留 200px 死空），图标 5 列两行；地图、控制栏、状态块统一 `calc(100% - 28px)`，三者左右边距必须一致。
 
 > 尺寸基准（Pura X Max）：内屏 2584×1828（12.8:9）、外屏 1848×1264（9:13.2），412ppi，DPR 3 → CSS 视口约 861×609 / 421×616；带浏览器地址栏时可用高度约 -80px。
