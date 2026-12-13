@@ -86,8 +86,16 @@ service_data:
   ```
   ⚠️ 这些文字按 **nth-child 顺序**硬编码绑定，不是读配置里的 `label`。一旦增删图标（比如补上风速菜单），标签会整体错位，必须同步改这份顺序表。
 - **「水量」格特殊**：它是 dropdown 形态，DOM 比别的格子多一个 inline 的 `xvmc-dropdown-menu`（17px 高），会把整行撑高 6px、图标压低 3px。压成 `display: block; height: 0` + 外层 `xvmc-dropdown-icon` 固定 46×44，触发层照旧压在图标位置可点，但不占高度。别改用 `position: absolute` 并在内部居中——外层会塌成 0 高，标签跑到图标上面去。
-- **状态块**：桌面 6 列等分、`white-space: nowrap`；手机 3 列两行，6 个全部保留（只显示 3 个会缺信息）。
-- **高≤580px（内屏带地址栏 861×530）**：6 列状态块每格只剩 62px，`12.0 m²` 会被裁。此时收紧状态块字号/图标/padding，并把地图与控制栏的宽度预算同步换成 `(100vh - 272px)`（非地图高度变小了，不换的话内容会溢出卡片、第二行状态块被切）。
+- **状态块**：左圆形图标 + 右两行文字，规格照抄 mushroom（`mushroom-shape-icon` + `mushroom-state-item` + `mushroom-state-info`）：
+  - 圆 36px、图标 20px、`border-radius: 50%`，对应 mushroom 的 `--icon-size` / `--icon-symbol-size` / `--icon-border-radius`；
+  - 标题 13px/500/primary-text，值 12px/400/secondary-text，都 `nowrap + ellipsis`，行高 1.3 / 1.35；
+  - 布局 `flex row` + `align-items: center` + `gap: 10px`，右侧文字块 `flex-direction: column`——正是 `state-item` 的 `.container` / `.info` 写法。
+  - ⚠️ 卡片原 DOM 把图标和值塞在同一个 `.tile-value-wrapper` 里、标题在外层，所以不能像 mushroom 那样直接 flex。这里用 `display: grid` 把图标提到第 1 列跨两行，并对 `.tile-value-wrapper` 用 `display: contents` 让两个孩子直接进 grid。
+  - ⚠️ 圆底颜色：**HA 2026 已经没有 `--rgb-red/--rgb-green/...` 这套色板变量了**（只剩 `--rgb-primary-text-color` 这类语义三元组）。现在用的是 `--ha-color-<name>-<step>` design token，而且只导出了 green / orange / red / primary / neutral 五组，凑不齐 6 色。所以圆底用 `color-mix(in srgb, var(--tile-ink) 24%, transparent)` 从每格自己的 ink 调浅，前面留一条 `rgba(110,110,120,.18)` 兜底（不支持 color-mix 时退成中性灰，图标仍可辨）。实测这台设备 color-mix 是生效的。
+  - 卡片用 `--card-background-color` 白底 + `inset 0 0 0 1px var(--divider-color)`；压在灰底上浅彩圆会发闷，白底才清透。
+  - 6 色分配：电量绿 / 面积蓝 / 累计清扫紫 / 时长橙 / 水量青 / 音量蓝灰；深色模式把 ink 换成 300 档亮色（#81c784 等），圆底自动跟着变暗彩。
+- **列数**：桌面 6 列等分；`max-width: 960px` 起降为 3 列两行（549px 宽的 6 列只剩 91px，圆+两行根本放不下）；`≤640px` 也是 3 列两行，6 个全部保留（只显示 3 个会缺信息）。
+- **高≤580px（内屏带地址栏 861×530）**：3 列状态块每格只有 152px，圆收到 30px、字号 11px、padding 4px；同时把地图与控制栏的宽度预算换成 `(100vh - 296px)`。⚠️ 状态块改成两行后，非地图高度变了，306/272 这些老常数会让第二行被卡片底边切掉，必须同步重算（609 档现在是 `100vh - 324px`）。
 - **手机竖屏（≤640px）**：卡片改 `height: auto` 贴合内容（否则 430×932 这类长屏会在卡片内部上下各留 200px 死空），图标 5 列两行；地图、控制栏、状态块统一 `calc(100% - 28px)`，三者左右边距必须一致。
 
 > 尺寸基准（Pura X Max）：内屏 2584×1828（12.8:9）、外屏 1848×1264（9:13.2），412ppi，DPR 3 → CSS 视口约 861×609 / 421×616；带浏览器地址栏时可用高度约 -80px。
