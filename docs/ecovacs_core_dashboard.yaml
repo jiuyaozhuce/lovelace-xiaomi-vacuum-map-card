@@ -1250,7 +1250,7 @@
               "label": "音量",
               "icon": "mdi:volume-high",
               "entity": "number.di_bao_volume",
-              "unit": "%"
+              "unit": "/10"
             }
           ],
           "append_tiles": false,

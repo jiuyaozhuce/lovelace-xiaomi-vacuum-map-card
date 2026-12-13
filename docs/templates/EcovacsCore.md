@@ -125,6 +125,8 @@ service_data:
   ```
   ⚠️ 这些文字按 **nth-child 顺序**硬编码绑定，不是读配置里的 `label`。一旦增删图标（比如补上风速菜单），标签会整体错位，必须同步改这份顺序表。
 - **「水量」格特殊**：它是 dropdown 形态，DOM 比别的格子多一个 inline 的 `xvmc-dropdown-menu`（17px 高），会把整行撑高 6px、图标压低 3px。压成 `display: block; height: 0` + 外层 `xvmc-dropdown-icon` 固定 46×44，触发层照旧压在图标位置可点，但不占高度。别改用 `position: absolute` 并在内部居中——外层会塌成 0 高，标签跑到图标上面去。
+- **音量格的坑**：`number.di_bao_volume` 量程是 **0–10 档**（step 1，实体无单位），8 就是 80%。
+  tile 的 `unit` 是显示用后缀，别标 `%`——会让人以为是 8%。现在标 `/10`，读作「8/10」。想显示 80% 只能加 template sensor。
 - **状态块**：左圆形图标 + 右两行文字（注意别放和按钮重复的东西：水量格与水量按钮重复过一次，现在放 `select.di_bao_active_map` 当前地图），规格照抄 mushroom（`mushroom-shape-icon` + `mushroom-state-item` + `mushroom-state-info`）：
   - 圆 36px、图标 20px、`border-radius: 50%`，对应 mushroom 的 `--icon-size` / `--icon-symbol-size` / `--icon-border-radius`；
   - 🔴 **圆变椭圆的两个真凶**（都试过，都踩了）：
