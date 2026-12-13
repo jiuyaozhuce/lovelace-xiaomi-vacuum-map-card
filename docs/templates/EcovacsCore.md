@@ -98,6 +98,12 @@ service_data:
   **≤640px 手机档不能沿用固定列宽**——挤中间、两侧留白比键距还宽。改 `repeat(5, minmax(0,1fr))` 全宽均分、
   按钮在每格内居中（10 键正好 5+5）；高≤580px 且宽>640px 同理 `repeat(10, minmax(0,1fr))` + 图标 15px 保单行。
   ⚠️ 1fr 列宽下格子的固有宽度问题依旧要防：`minmax(0,1fr)` 而不是 `1fr`。
+- **第 6 个键 = 清扫首选项（带状态反馈）**：`switch.di_bao_clean_preference`（App 里叫清扫首选项，
+  很可能就是用户问的「标准/精细」）。开关类不能盲切——用卡片的 `conditions` 做**双图标互斥显示**：
+  `mdi:star` 绑 `value: on`、`mdi:star-outline` 绑 `value: off`，同一位置点击后图标实心↔空心切换（实测通过）。
+  单图标的 conditions 是"不满足就不渲染"，所以配置里 7 个图标、界面上恒 6 个，格子数不变。
+  其余候选（高级模式、耗材复位）盲切且低频，没上。JSON 协议没有沿边清扫（CleanMode 只有
+  auto/spotArea/customArea/freeClean），别再找这条。
 - **终版结构（吸力/水量/次数在状态块）**：按钮区只剩 5 个运动键（清扫/暂停/停止/回充/定位，单行）；
   **吸力/水量/次数三个选择器做成状态格**，与电量等并列为 9 格：电量/本次面积/累计清扫/本次时长/当前地图/音量/吸力/水量/次数。
   - 三格支持 `attribute`（吸力用 vacuum 的 `fan_speed`）和 `translations`（把 max→强力、medium→中、1→1 次；
