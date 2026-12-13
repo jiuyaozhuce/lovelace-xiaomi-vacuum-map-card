@@ -77,6 +77,20 @@ service_data:
 - **卡片**：`height: calc(100vh - 112px)`，flex 纵向居中，`max-width: 1080px`。
 - **地图**：`width: min(100% - 40px, (100vh - 306px) × 277 / 153)`，`aspect-ratio: 277/153`。宽度同时受容器和视口高度约束，这是关键——只按宽度算，阔折叠屏（宽高接近正方形）会把地图算成上千像素高，把控制栏顶出首屏。
 - **控制栏**：`width: min(100% - 40px, (100vh - 306px) × 277 / 153)`，与地图**同一个公式**。别给它单独设保底宽度（旧版保底 760px）：内屏 861×609 下地图只有 549，保底会把控制栏撑到 760，两侧各多出 105px，观感就是地图窄、控制栏宽、三块不在一条中线。
+- **menu 图标必须写 `current_value_attribute`，否则整格静默消失**：`type: menu` 在 `icons-wrapper.ts` 的 `expandMenu()` 里按
+  `available_values_attribute` 展开成 N 条，每条带 `conditions: {attribute: current_value_attribute, value: v}`；没写该字段时
+  attribute 为 undefined → 退回比较**实体 state**。select 的 state 就是 low/medium/high 所以水菜单能活；vacuum 的 state 是 idle，
+  永远不等于 quiet/normal/max/max_plus → 吸力菜单整格被 `splice` 掉，配置里看起来一切正常但界面上少一个键。
+  修法：吸力写 `'current_value_attribute': 'fan_speed'`。⚠️ 反过来别给 select 写 `current_value_attribute: current_option`——
+  select 实体没有这个属性，写了水菜单也会整格消失。
+- **菜单项中文化与分级图标**：`value_translation_keys: {quiet: 安静, normal: 标准, max: 强力, max_plus: 超强}` +
+  `icon_mapping: {quiet: mdi:fan-speed-1, ...}`。菜单格的按钮图标随当前档位变，所以它的中文标签**不能用 `ha-icon[icon=...]` 认**，
+  要用 `:has(ha-dropdown.icon-menu-<menu_id>)`（ha-dropdown 的 class 带 menu_id）。
+- **标签定位改 `:has()`，弃用 nth-child 硬编码**：`.icons-list > *:has(ha-icon[icon="mdi:play"])::after { content:"清扫" }`。
+  旧写法按格子顺序绑文案，配置增删一个图标就整排错位（吸力被过滤那次就是这么掩盖问题的）。`:has()` 在本机 Edge/HA WebView 均可用
+  （Chrome 105+）。菜单格认 `icon-menu-*` class，普通格认 mdi 图标名。
+- **12 个键的列数**：桌面 `repeat(12, 42px)`（504px 紧凑居中）；≤640px `repeat(6, 42px)` 正好 6+2 两行；
+  高≤580px 且宽>640px 用 `repeat(12, 28px)` + 图标 15px 保单行（382px 控制栏 12×34 装不下）。
 - **图标栏按钮 = mushroom-button**（不是 shape-icon，别搞混：圆形只给状态块用）。照抄 `src/shared/button.ts`：
   ```css
   /* --control-height 42 / --control-button-ratio 1 → 42x42；--control-border-radius 12px；
@@ -105,7 +119,7 @@ service_data:
   ```
   ⚠️ 这些文字按 **nth-child 顺序**硬编码绑定，不是读配置里的 `label`。一旦增删图标（比如补上风速菜单），标签会整体错位，必须同步改这份顺序表。
 - **「水量」格特殊**：它是 dropdown 形态，DOM 比别的格子多一个 inline 的 `xvmc-dropdown-menu`（17px 高），会把整行撑高 6px、图标压低 3px。压成 `display: block; height: 0` + 外层 `xvmc-dropdown-icon` 固定 46×44，触发层照旧压在图标位置可点，但不占高度。别改用 `position: absolute` 并在内部居中——外层会塌成 0 高，标签跑到图标上面去。
-- **状态块**：左圆形图标 + 右两行文字，规格照抄 mushroom（`mushroom-shape-icon` + `mushroom-state-item` + `mushroom-state-info`）：
+- **状态块**：左圆形图标 + 右两行文字（注意别放和按钮重复的东西：水量格与水量按钮重复过一次，现在放 `select.di_bao_active_map` 当前地图），规格照抄 mushroom（`mushroom-shape-icon` + `mushroom-state-item` + `mushroom-state-info`）：
   - 圆 36px、图标 20px、`border-radius: 50%`，对应 mushroom 的 `--icon-size` / `--icon-symbol-size` / `--icon-border-radius`；
   - 🔴 **圆变椭圆的两个真凶**（都试过，都踩了）：
     1. 卡片自带 `.tile-icon { padding-right: 5px }`（原本是图标与值之间的间距），而全局是 `box-sizing: content-box`，于是 36×36 实际渲染成 **41×36**，`border-radius: 50%` 画出来就是横向拉长的椭圆。必须 `padding: 0 !important` + `box-sizing: border-box !important`，间距改由 grid 的 `column-gap: 10px` 提供。
